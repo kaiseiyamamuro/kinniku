@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="筋肉きろく">
+<meta name="theme-color" content="#0F1012">
+<title>筋肉きろく</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE: 静かなジムの鏡。自分の体だけを見る、私的で集中した道具
+   IDEA: 洗面台の鏡と、毎朝同じ位置に貼った目印テープ
+   PICTURE: 写真そのもの。前回の写真を重ねて合わせる画面が主役
+   COLOUR/TYPE: 黒に近い炭色の地、オレンジ1色。Noto Sans JP、数字は Space Grotesk
+   LAYOUT: スマホ1カラム、下にタブ。最大幅 480px */
+:root{color-scheme:dark;--bg:#0F1012;--sf:#1A1C20;--sf2:#24272C;--ln:#2E3137;--ink:#F2F2F0;--mu:#A3A8B0;--ac:#FF7A2F;--ok:#5BD68A;--warn:#FFB020}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans JP',system-ui,sans-serif;overflow-x:clip}
+.num{font-family:'Space Grotesk','Noto Sans JP',sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column}
+main{flex:1;padding:20px 16px 110px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:18px}
+.top h1{margin:0;font-size:28px;font-weight:900;line-height:1.1}
+.top small{display:block;color:var(--mu);font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sf);border:1px solid var(--ln);border-radius:999px;padding:7px 12px;font-size:13px;white-space:nowrap}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:20px;padding:18px;margin-bottom:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:14px;border:0;background:var(--ac);color:#111;font-weight:700;font-size:16px;width:100%;padding:0 16px}
+.btn.sub{background:var(--sf2);color:var(--ink);font-weight:500}
+label.btn{position:relative}
+label.btn input{position:absolute;opacity:0;width:1px;height:1px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--sf);border-radius:12px;padding:4px;gap:4px;margin-bottom:14px}
+.seg button{min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--mu);font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ac);color:#111;font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 10px;margin-bottom:6px;scrollbar-width:none}
+.chips button{flex:none;scroll-snap-align:start;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--ln);background:var(--sf);color:var(--mu);font-size:14px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ac);border-color:var(--ac);color:#111;font-weight:700}
+.cues{margin:0;padding-left:1.3em;font-size:15px;line-height:1.6}.cues li{margin-bottom:4px}
+.h2{font-size:15px;font-weight:700;margin:0 0 10px}
+.mu{color:var(--mu);font-size:13px}
+.note{font-size:13px;color:var(--mu);margin:8px 0 0}
+.hide{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;background:#141518;border-top:1px solid var(--ln);padding:6px 0 max(14px,env(safe-area-inset-bottom))}
+nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+nav button{border:0;background:none;color:var(--mu);font-size:12px;display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;justify-content:center}
+nav button[aria-current=page]{color:var(--ac);font-weight:700}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<div class="app">
+<main>
+
+<!-- ホーム -->
+<section id="v-home">
+  <div class="top">
+    <div><small id="today"></small><h1>筋肉きろく</h1></div>
+    <span class="chip"><svg class="i" style="width:16px;height:16px;color:var(--ac)" viewBox="0 0 24 24"><path d="M12 2c1 4 5 6 5 11a5 5 0 0 1-10 0c0-3 2-4 2-7 2 1 3 3 3 3"/></svg>連続 <b class="num" id="streak">0</b> 日</span>
+  </div>
+  <div class="card">
+    <div class="mu" style="color:var(--ac);font-weight:700;letter-spacing:.04em">今日</div>
+    <div id="todayMsg" style="font-size:18px;font-weight:700;margin:2px 0 4px">今日の1枚はまだです</div>
+    <p class="mu" style="margin:0 0 14px">前回の写真を重ねて、同じ位置に合わせてから保存します。</p>
+    <button class="btn sub" id="seqBtn" style="margin-bottom:10px">規定ポーズを順番に撮る（7種）</button>
+    <button class="btn" data-go="shoot"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>撮影する</button>
+  </div>
+  <div class="chips" id="poseHome"></div>
+  <h2 class="h2">きろく <span class="mu num" id="count"></span></h2>
+  <div id="grid" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px"></div>
+  <p id="empty" class="note">まだ写真がありません。最初の1枚が「はじめの日」になります。</p>
+  <p class="note">写真はこの端末のこのブラウザの中だけに保存されます。サーバーには送られません。</p>
+</section>
+
+<!-- 撮影 -->
+<section id="v-shoot" class="hide">
+  <div class="top"><div><small>撮影</small><h1>今日の1枚</h1></div></div>
+  <div class="chips" id="poseShoot"></div>
+  <div id="live" class="hide" style="position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#000;margin-bottom:12px">
+    <video id="video" playsinline muted style="width:100%;height:100%;object-fit:cover"></video>
+    <img id="liveGhost" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.4;pointer-events:none">
+    <div id="liveTpl" style="position:absolute;inset:0;pointer-events:none"></div>
+    <ol id="liveCue" class="cues" style="position:absolute;left:10px;right:10px;bottom:10px;margin:0;background:rgba(15,16,18,.8);border-radius:12px;padding:8px 10px 6px 2em;font-size:13px"></ol>
+    <div id="cd" class="num" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;text-shadow:0 2px 12px #000"></div>
+  </div>
+  <div id="seqBar" class="chip hide" style="margin-bottom:12px;border-color:var(--ac)"></div>
+  <div id="guide" class="card">
+    <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px"><h2 class="h2" id="gName" style="margin:0;font-size:20px"></h2><span class="mu" id="gView" style="white-space:nowrap"></span></div>
+    <div style="display:grid;grid-template-columns:132px minmax(0,1fr);gap:14px;align-items:start">
+      <div style="position:relative;aspect-ratio:3/4;border-radius:12px;background:var(--sf2);overflow:hidden">
+        <img id="refImg" alt="前回の写真" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55">
+        <div id="gTpl" style="position:absolute;inset:0"></div>
+      </div>
+      <ol class="cues" id="gCues"></ol>
+    </div>
+    <p class="note" id="gRef"></p>
+  </div>
+  <div style="display:grid;gap:10px">
+    <button class="btn" id="liveBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>重ねながら撮る（ライブ）</button>
+    <div id="liveCtl" class="hide" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+      <button class="btn sub" id="flip">切り替え</button>
+      <button class="btn" id="snap">撮る</button>
+      <button class="btn sub" id="timer">タイマー 3秒</button>
+    </div>
+    <label class="btn" id="capLbl">カメラで撮る<input type="file" accept="image/*" capture="environment" id="cap"></label>
+    <label class="btn sub">写真を選ぶ<input type="file" accept="image/*" id="pick"></label>
+  </div>
+  <p id="liveMsg" class="note"></p>
+</section>
+
+<!-- 位置合わせ -->
+<section id="v-align" class="hide">
+  <div class="top"><div><small>撮った写真を前回に合わせる</small><h1>位置合わせ</h1></div></div>
+  <div style="position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:#000;touch-action:none" id="stageWrap">
+    <canvas id="stage" width="600" height="800" style="width:100%;height:100%;display:block"></canvas>
+    <div id="lumChip" class="chip" style="position:absolute;left:10px;bottom:10px;background:rgba(15,16,18,.85)"></div>
+  </div>
+  <p class="note" style="margin-bottom:12px">ドラッグで移動、2本指で拡大縮小。オレンジの型に体がおさまるように合わせてください。</p>
+  <div class="card" style="display:grid;gap:12px">
+    <label class="mu" style="display:grid;grid-template-columns:7em minmax(0,1fr) 3em;align-items:center;gap:8px">前回を重ねる<input type="range" id="gop" min="0" max="80" value="40" style="accent-color:var(--ac)"><span class="num" id="gopV">40%</span></label>
+    <label class="mu" style="display:grid;grid-template-columns:7em minmax(0,1fr) 3em;align-items:center;gap:8px">ポーズの型<input type="range" id="top" min="0" max="100" value="80" style="accent-color:var(--ac)"><span class="num" id="topV">80%</span></label>
+    <label class="mu" style="display:grid;grid-template-columns:7em minmax(0,1fr) 3em;align-items:center;gap:8px">大きさ<input type="range" id="zoom" min="50" max="200" value="100" style="accent-color:var(--ac)"><span class="num" id="zoomV">100%</span></label>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <label class="mu">体重（任意）<input id="wt" inputmode="decimal" placeholder="kg" style="width:100%;min-height:44px;font-size:16px;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:0 10px"></label>
+      <label class="mu">メモ（任意）<input id="memo" placeholder="脚の日 など" style="width:100%;min-height:44px;font-size:16px;background:var(--sf2);border:1px solid var(--ln);border-radius:10px;padding:0 10px"></label>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+    <button class="btn sub" id="retake">撮り直す</button>
+    <button class="btn sub" id="reset">元に戻す</button>
+    <button class="btn" id="save">保存</button>
+  </div>
+</section>
+
+<!-- 比較 -->
+<section id="v-compare" class="hide">
+  <div class="top"><div><small>同じ位置の写真どうし</small><h1>比較</h1></div></div>
+  <div class="chips" id="poseCmp"></div>
+  <div class="seg" id="modeSeg"></div>
+  <div id="cmpEmpty" class="card hide"><p style="margin:0">比べるには、同じ向きの写真が2枚以上必要です。</p></div>
+  <div id="cmpBody">
+    <div id="cmpStage" style="position:relative;aspect-ratio:3/4;border-radius:20px;overflow:hidden;background:var(--sf2)"></div>
+    <div id="slideRow" style="margin:10px 0 4px"><input type="range" id="split" min="0" max="100" value="50" aria-label="境目の位置" style="width:100%;accent-color:var(--ac)"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px">
+      <label class="mu">前（左）<select id="selA" style="width:100%;min-height:44px;font-size:16px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:0 8px"></select></label>
+      <label class="mu">後（右）<select id="selB" style="width:100%;min-height:44px;font-size:16px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:0 8px"></select></label>
+    </div>
+    <div id="diff" class="card" style="margin-top:14px"></div>
+  </div>
+</section>
+
+<!-- 詳細 -->
+<div id="sheet" class="hide" style="position:fixed;inset:0;background:rgba(0,0,0,.7);display:flex;align-items:flex-end;justify-content:center;z-index:9">
+  <div style="background:var(--sf);border-radius:20px 20px 0 0;padding:16px 16px max(20px,env(safe-area-inset-bottom));width:100%;max-width:480px;max-height:92dvh;overflow:auto">
+    <img id="shImg" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:14px;display:block">
+    <div id="shInfo" style="margin:12px 0"></div>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
+      <button class="btn sub" id="shDel">削除</button>
+      <button class="btn" id="shClose">閉じる</button>
+    </div>
+  </div>
+</div>
+</main>
+<nav><div>
+  <button data-go="home" aria-current="page"><svg class="i" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg>きろく</button>
+  <button data-go="shoot"><svg class="i" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>撮る</button>
+  <button data-go="compare"><svg class="i" viewBox="0 0 24 24"><rect x="3" y="4" width="8" height="16" rx="1"/><rect x="13" y="4" width="8" height="16" rx="1"/></svg>比較</button>
+</div></nav>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+// 関節: 頭,左肩,右肩,左肘,右肘,左手,右手,左腰,右腰,左膝,右膝,左足,右足（画面上の左右、3:4枠の割合）
+const B={hd:[.5,.12],ls:[.37,.24],rs:[.63,.24],le:[.33,.38],re:[.67,.38],lw:[.32,.52],rw:[.68,.52],lh:[.43,.52],rh:[.57,.52],lk:[.42,.72],rk:[.58,.72],la:[.41,.92],ra:[.59,.92]};
+const P=(id,name,view,cues,kp)=>({id,name,view,cues,kp:{...B,...kp}});
+const DB={ls:[.35,.24],rs:[.65,.24],le:[.2,.25],re:[.8,.25],lw:[.25,.11],rw:[.75,.11],la:[.39,.92],ra:[.61,.92]};
+const LS={ls:[.33,.24],rs:[.67,.24],le:[.24,.36],re:[.76,.36],lw:[.41,.48],rw:[.59,.48],lh:[.42,.52],rh:[.58,.52]};
+const POSES=[
+ P('fdb','フロント・ダブルバイセップス','正面',['正面を向き、両腕を肩の高さまで横に上げる','肘を曲げて拳を頭の横へ。力こぶを最大に','脚は肩幅。太ももに力を入れて腹筋も締める'],DB),
+ P('fls','フロント・ラットスプレッド','正面',['拳を骨盤の上、腰の横に当てる','肘を前に出し、背中（広背筋）を横に広げる','胸を張り、お腹は締めたまま'],LS),
+ P('sc','サイドチェスト','横向き',['体を横に向け、カメラ側の脚を曲げてつま先立ち','手前の腕を曲げ、奥の手でその手首をつかむ','胸を押し上げ、腕を胸に押し付ける'],{hd:[.47,.12],ls:[.41,.24],rs:[.57,.24],le:[.47,.4],lw:[.58,.36],re:[.66,.36],rw:[.6,.37],lh:[.45,.52],rh:[.55,.52],lk:[.42,.71],rk:[.55,.72],la:[.45,.9],ra:[.56,.92]}),
+ P('bdb','バック・ダブルバイセップス','背面',['背中を向け、ダブルバイセップスの腕にする','片脚を後ろに引き、ふくらはぎに力を入れる','背中全体を広げ、腕と背中の溝を見せる'],{...DB,la:[.38,.92],rk:[.6,.72],ra:[.63,.9]}),
+ P('bls','バック・ラットスプレッド','背面',['背中を向け、拳を腰の横に当てる','肘を前に出して背中を横いっぱいに広げる','片脚を後ろに引き、ふくらはぎに力'],{...LS,rk:[.6,.72],ra:[.63,.9]}),
+ P('st','サイドトライセップス','横向き',['体を横に向け、カメラ側の腕をまっすぐ下へ伸ばす','奥の手で背中側からその手首をつかむ','腕の裏（三頭筋）を締め、前脚は曲げてつま先立ち'],{ls:[.42,.24],rs:[.58,.24],le:[.41,.38],lw:[.43,.52],re:[.6,.38],rw:[.47,.5],lh:[.45,.52],rh:[.55,.52],lk:[.42,.71],la:[.45,.9],rk:[.57,.72],ra:[.57,.92]}),
+ P('at','アブドミナル＆サイ','正面',['両手を頭の後ろで組む','片脚を前に出し、太ももに力を入れる','息を吐き切って腹筋を締める'],{ls:[.37,.24],rs:[.63,.24],le:[.25,.13],lw:[.45,.09],re:[.75,.13],rw:[.55,.09],lk:[.4,.71],la:[.37,.92]}),
+ P('mm','モストマスキュラー','正面',['少し前かがみになり、腕を体の前で合わせる','肩と首を盛り上げるように全身に力を入れる','脚は肩幅で踏ん張る'],{hd:[.5,.14],ls:[.34,.25],rs:[.66,.25],le:[.3,.38],re:[.7,.38],lw:[.45,.47],rw:[.55,.47],la:[.38,.92],ra:[.62,.92]})
+];
+const SEQ=['fdb','fls','sc','bdb','bls','st','at'];
+const pz=id=>POSES.find(p=>p.id===id)||{id,name:({front:'正面',side:'横',back:'背面'})[id]||id,cues:[],kp:B,view:''};
+const LIMBS=[['ls','le',.075],['le','lw',.06],['rs','re',.075],['re','rw',.06],['lh','lk',.1],['lk','la',.075],['rh','rk',.1],['rk','ra',.075]];
+function tplSVG(kp){const W=300,H=400,pt=k=>`${kp[k][0]*W},${kp[k][1]*H}`,mid=[(kp.ls[0]+kp.rs[0])/2*W,(kp.ls[1]+kp.rs[1])/2*H];
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:100%;display:block" role="img" aria-label="ポーズの型"><g opacity=".5" fill="#FF7A2F" stroke="#FF7A2F" stroke-linecap="round" stroke-linejoin="round"><circle cx="${kp.hd[0]*W}" cy="${kp.hd[1]*H}" r="${.065*W}"/><line x1="${kp.hd[0]*W}" y1="${kp.hd[1]*H}" x2="${mid[0]}" y2="${mid[1]}" stroke-width="${.08*W}"/><polygon points="${pt('ls')} ${pt('rs')} ${pt('rh')} ${pt('lh')}" stroke-width="${.06*W}"/>${LIMBS.map(([a,b,w])=>`<line x1="${kp[a][0]*W}" y1="${kp[a][1]*H}" x2="${kp[b][0]*W}" y2="${kp[b][1]*H}" stroke-width="${w*W}"/>`).join('')}</g></svg>`}
+function drawTpl(x,W,H,kp,alpha){const c=document.createElement('canvas');c.width=W;c.height=H;const t=c.getContext('2d'),q=k=>[kp[k][0]*W,kp[k][1]*H];
+  const shape=e=>{t.lineCap=t.lineJoin='round';t.beginPath();t.arc(...q('hd'),.065*W+e/2,0,7);t.fill();
+    const m=[(q('ls')[0]+q('rs')[0])/2,(q('ls')[1]+q('rs')[1])/2];t.lineWidth=.08*W+e;t.beginPath();t.moveTo(...q('hd'));t.lineTo(...m);t.stroke();
+    t.lineWidth=.06*W+e;t.beginPath();['ls','rs','rh','lh'].forEach((k,i)=>t[i?'lineTo':'moveTo'](...q(k)));t.closePath();t.fill();t.stroke();
+    for(const[a,b,w]of LIMBS){t.lineWidth=w*W+e;t.beginPath();t.moveTo(...q(a));t.lineTo(...q(b));t.stroke()}};
+  t.fillStyle=t.strokeStyle='#FF7A2F';const e=Math.max(6,W/100);shape(e);t.globalCompositeOperation='destination-out';shape(0);
+  t.globalCompositeOperation='source-over';t.globalAlpha=.15;shape(0);t.globalAlpha=1;
+  x.globalAlpha=alpha;x.drawImage(c,0,0);x.globalAlpha=1}
+const OW=900,OH=1200; // 保存サイズ 3:4
+let photos=[],urls=new Map(),pose='fdb',mode='slide',db=null,memOnly=false;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const dkey=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const md=k=>{const[,m,d]=k.split('-');return `${+m}/${+d}`};
+const url=p=>{if(!urls.has(p.id))urls.set(p.id,URL.createObjectURL(p.blob));return urls.get(p.id)};
+const ofPose=()=>photos.filter(p=>p.pose===pose).sort((a,b)=>a.ts-b.ts);
+
+/* ---- 保存（IndexedDB、使えなければメモリのみ） ---- */
+function openDB(){return new Promise((res,rej)=>{try{const r=indexedDB.open('kinniku',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+const tx=(m,f)=>new Promise((res,rej)=>{const t=db.transaction('photos',m);const r=f(t.objectStore('photos'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>rej(t.error)});
+async function load(){try{db=await openDB();photos=await tx('readonly',s=>s.getAll())||[];try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}catch(e){memOnly=true}}
+async function put(p){photos.push(p);if(!memOnly)try{await tx('readwrite',s=>s.put(p))}catch(e){memOnly=true;warnMem()}}
+async function del(id){photos=photos.filter(p=>p.id!==id);if(urls.has(id)){URL.revokeObjectURL(urls.get(id));urls.delete(id)}if(!memOnly)try{await tx('readwrite',s=>s.delete(id))}catch(e){}}
+function warnMem(){document.querySelectorAll('#v-home .note:last-child').forEach(n=>n.textContent='この画面では保存領域が使えないため、写真はページを閉じると消えます。')}
+
+/* ---- 画面切り替え ---- */
+function go(v){for(const s of['home','shoot','align','compare'])$('#v-'+s).classList.toggle('hide',s!==v);
+  document.querySelectorAll('nav button').forEach(b=>{if(b.dataset.go===v||(v==='align'&&b.dataset.go==='shoot'))b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  if(v!=='shoot')stopLive();if(v==='home')renderHome();if(v==='shoot')renderShoot();if(v==='compare')renderCmp();scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){seq=-1;go(b.dataset.go)}});
+
+function poseSeg(el,cb){el.innerHTML=POSES.map(p=>`<button aria-pressed="${p.id===pose}" data-p="${p.id}">${p.name}</button>`).join('');setTimeout(()=>{const b=el.querySelector('[aria-pressed=true]');b&&el.scrollTo({left:b.offsetLeft-el.offsetLeft-8,behavior:'auto'})});
+  el.onclick=e=>{const b=e.target.closest('[data-p]');if(!b)return;pose=b.dataset.p;cb()}}
+
+/* ---- ホーム ---- */
+function streak(){const days=new Set(photos.map(p=>p.date));let d=new Date(),n=0;if(!days.has(dkey(d)))d.setDate(d.getDate()-1);while(days.has(dkey(d))){n++;d.setDate(d.getDate()-1)}return n}
+function renderHome(){const t=new Date();$('#today').textContent=`${t.getMonth()+1}月${t.getDate()}日（${'日月火水木金土'[t.getDay()]}）`;
+  $('#streak').textContent=streak();const done=photos.some(p=>p.date===dkey(t));
+  $('#todayMsg').textContent=done?'今日の1枚は撮影済みです':'今日の1枚はまだです';
+  poseSeg($('#poseHome'),renderHome);const list=ofPose().reverse();
+  $('#count').textContent=list.length?`${list.length}枚`:'';$('#empty').classList.toggle('hide',list.length>0);
+  $('#grid').innerHTML=list.map(p=>`<button data-id="${esc(p.id)}" style="position:relative;aspect-ratio:3/4;border:0;padding:0;border-radius:10px;overflow:hidden;background:var(--sf2)"><img src="${url(p)}" alt="${md(p.date)}の写真" style="width:100%;height:100%;object-fit:cover;display:block"><span class="num" style="position:absolute;left:6px;bottom:6px;font-size:12px;background:rgba(15,16,18,.8);padding:2px 6px;border-radius:6px">${md(p.date)}</span></button>`).join('');}
+$('#grid').onclick=e=>{const b=e.target.closest('[data-id]');if(b)openSheet(b.dataset.id)};
+
+let shId=null,delArm=false;
+function openSheet(id){const p=photos.find(x=>x.id===id);if(!p)return;shId=id;delArm=false;$('#shDel').textContent='削除';
+  $('#shImg').src=url(p);$('#shInfo').innerHTML=`<div style="font-weight:700" class="num">${esc(p.date.replaceAll('-','/'))}・${esc(pz(p.pose).name)}</div><div class="mu">${p.weight?esc(p.weight)+' kg':''} ${esc(p.memo||'')}</div>`;$('#sheet').classList.remove('hide')}
+$('#shClose').onclick=()=>$('#sheet').classList.add('hide');
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.add('hide')};
+$('#shDel').onclick=async()=>{if(!delArm){delArm=true;$('#shDel').textContent='もう一度押すと削除';return}await del(shId);$('#sheet').classList.add('hide');renderHome()};
+
+/* ---- 撮影 ---- */
+const last=()=>ofPose().slice(-1)[0];
+let seq=-1;
+function renderShoot(){poseSeg($('#poseShoot'),()=>{seq=-1;renderShoot()});const l=last(),P0=pz(pose);
+  $('#gName').textContent=P0.name;$('#gView').textContent=P0.view?P0.view+'で撮影':'';
+  $('#gCues').innerHTML=$('#liveCue').innerHTML=P0.cues.map(c=>`<li>${esc(c)}</li>`).join('');$('#gTpl').innerHTML=$('#liveTpl').innerHTML=tplSVG(P0.kp);
+  $('#gRef').textContent=l?`後ろに薄く見えているのは前回（${md(l.date)}）のこのポーズです。`:'このポーズの初めての1枚です。型に合わせて撮りましょう。';
+  $('#seqBar').classList.toggle('hide',seq<0);if(seq>=0)$('#seqBar').textContent=`規定ポーズ ${seq+1} / ${SEQ.length}　次へは保存すると自動で進みます`;
+  if(l){$('#refImg').src=url(l);$('#liveGhost').src=url(l);$('#refImg').classList.remove('hide')}else{$('#liveGhost').removeAttribute('src');$('#refImg').classList.add('hide')}}
+$('#seqBtn').onclick=()=>{seq=0;pose=SEQ[0];go('shoot')};
+let stream=null,facing='environment',delay=3;
+async function startLive(){try{stopLive();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1440},height:{ideal:1920}},audio:false});
+  const v=$('#video');v.srcObject=stream;await v.play();v.style.transform=facing==='user'?'scaleX(-1)':'';
+  $('#live').classList.remove('hide');$('#guide').classList.add('hide');$('#liveCtl').classList.remove('hide');$('#liveBtn').classList.add('hide');$('#liveMsg').textContent=''}
+  catch(e){$('#liveMsg').textContent='この画面ではライブカメラが使えません。「カメラで撮る」で撮影し、次の画面で前回の写真に重ねて位置を合わせてください。';$('#liveBtn').classList.add('hide')}}
+function stopLive(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('#live').classList.add('hide');$('#guide').classList.remove('hide');$('#liveCtl').classList.add('hide');$('#liveBtn').classList.remove('hide')}
+$('#liveBtn').onclick=startLive;
+$('#flip').onclick=()=>{facing=facing==='environment'?'user':'environment';startLive()};
+$('#timer').onclick=()=>{delay=delay===3?10:delay===10?0:3;$('#timer').textContent=delay?`タイマー ${delay}秒`:'タイマーなし'};
+$('#snap').onclick=()=>{let n=delay;const cd=$('#cd');const fire=()=>{cd.textContent='';const v=$('#video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;const x=c.getContext('2d');
+  if(facing==='user'){x.translate(c.width,0);x.scale(-1,1)}x.drawImage(v,0,0);stopLive();c.toBlob(b=>startAlign(b),'image/jpeg',.92)};
+  if(!n)return fire();cd.textContent=n;const t=setInterval(()=>{n--;if(n<=0){clearInterval(t);fire()}else cd.textContent=n},1000)};
+for(const id of['#cap','#pick'])$(id).onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)startAlign(f)};
+
+/* ---- 位置合わせ ---- */
+const cv=$('#stage'),cx=cv.getContext('2d');let img=null,ghost=null,T={k:1,dx:0,dy:0},gop=.4,top=.8,lumNew=0;
+const loadImg=src=>new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=src});
+function lum(im){const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d');x.drawImage(im,0,0,32,32);const d=x.getImageData(0,0,32,32).data;let s=0;for(let i=0;i<d.length;i+=4)s+=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];return s/(d.length/4)}
+async function startAlign(blob){try{img=await loadImg(URL.createObjectURL(blob))}catch(e){$('#liveMsg').textContent='この写真は読み込めませんでした。JPEGかPNGで試してください。';return}
+  const l=last();ghost=l?await loadImg(url(l)).catch(()=>null):null;T={k:1,dx:0,dy:0};$('#zoom').value=100;$('#zoomV').textContent='100%';$('#wt').value=l&&l.weight||'';$('#memo').value='';
+  lumNew=lum(img);const chip=$('#lumChip');if(l&&l.lum){const r=lumNew/l.lum;chip.innerHTML=r<.85?'<span style="color:var(--warn)">前回より暗め</span>':r>1.15?'<span style="color:var(--warn)">前回より明るめ</span>':'<span style="color:var(--ok)">明るさは前回と同じくらい</span>';chip.classList.remove('hide')}else chip.classList.add('hide');
+  go('align');draw()}
+function paint(x,W,H,withGhost){const s=Math.max(W/img.width,H/img.height)*T.k,r=W/cv.width;x.fillStyle='#000';x.fillRect(0,0,W,H);
+  x.drawImage(img,W/2-img.width*s/2+T.dx*r,H/2-img.height*s/2+T.dy*r,img.width*s,img.height*s);
+  if(withGhost){if(ghost&&gop>0){x.globalAlpha=gop;x.drawImage(ghost,0,0,W,H);x.globalAlpha=1}
+    if(top>0)drawTpl(x,W,H,pz(pose).kp,top);
+    x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=1;x.beginPath();x.moveTo(W/2,0);x.lineTo(W/2,H);x.stroke();
+    x.fillStyle='#fff';x.font='bold 18px sans-serif';x.fillText(pz(pose).name,14,28)}}
+function draw(){if(img)paint(cx,cv.width,cv.height,true)}
+$('#gop').oninput=e=>{gop=e.target.value/100;$('#gopV').textContent=e.target.value+'%';draw()};
+$('#top').oninput=e=>{top=e.target.value/100;$('#topV').textContent=e.target.value+'%';draw()};
+$('#zoom').oninput=e=>{T.k=e.target.value/100;$('#zoomV').textContent=e.target.value+'%';draw()};
+$('#reset').onclick=()=>{T={k:1,dx:0,dy:0};$('#zoom').value=100;$('#zoomV').textContent='100%';draw()};
+$('#retake').onclick=()=>go('shoot');
+const pts=new Map();let pinch0=null;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pts.size===2){const[a,b]=[...pts.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),k:T.k}}});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const sc=cv.width/cv.getBoundingClientRect().width;
+  if(pts.size===1){T.dx+=(e.clientX-p.x)*sc;T.dy+=(e.clientY-p.y)*sc}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pts.size===2&&pinch0){const[a,b]=[...pts.values()];T.k=Math.min(3,Math.max(.4,pinch0.k*Math.hypot(a.x-b.x,a.y-b.y)/pinch0.d));$('#zoom').value=Math.round(T.k*100);$('#zoomV').textContent=Math.round(T.k*100)+'%'}draw()});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch0=null};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+$('#save').onclick=()=>{const c=document.createElement('canvas');c.width=OW;c.height=OH;paint(c.getContext('2d'),OW,OH,false);
+  c.toBlob(async b=>{const now=new Date();await put({id:now.getTime()+'-'+Math.random().toString(36).slice(2,7),ts:now.getTime(),date:dkey(now),pose,blob:b,lum:lumNew,weight:$('#wt').value.trim().replace(',','.'),memo:$('#memo').value.trim()});img=null;if(seq>=0&&seq<SEQ.length-1){seq++;pose=SEQ[seq];go('shoot')}else{seq=-1;go('home')}},'image/jpeg',.85)};
+
+/* ---- 比較 ---- */
+let timer=null;
+function renderCmp(){clearInterval(timer);poseSeg($('#poseCmp'),renderCmp);
+  $('#modeSeg').innerHTML=[['slide','スライダー'],['side','並べる'],['lapse','タイムラプス']].map(([k,l])=>`<button aria-pressed="${k===mode}" data-m="${k}">${l}</button>`).join('');
+  const list=ofPose();const ok=list.length>=2;$('#cmpEmpty').classList.toggle('hide',ok);$('#cmpBody').classList.toggle('hide',!ok);if(!ok)return;
+  const opts=list.map((p,i)=>`<option value="${esc(p.id)}">${md(p.date)}${p.weight?'（'+esc(p.weight)+'kg）':''}</option>`).join('');
+  const a=$('#selA'),b=$('#selB'),va=a.value,vb=b.value;a.innerHTML=opts;b.innerHTML=opts;
+  a.value=list.some(p=>p.id===va)?va:list[0].id;b.value=list.some(p=>p.id===vb)?vb:list[list.length-1].id;drawCmp()}
+function drawCmp(){clearInterval(timer);const list=ofPose(),A=photos.find(p=>p.id===$('#selA').value),B=photos.find(p=>p.id===$('#selB').value);if(!A||!B)return;
+  const st=$('#cmpStage'),tag=(t,side)=>`<span class="num" style="position:absolute;top:10px;${side}:10px;background:rgba(15,16,18,.85);border-radius:8px;padding:4px 8px;font-size:13px">${t}</span>`,im='position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+  $('#slideRow').classList.toggle('hide',mode!=='slide');st.style.aspectRatio=mode==='side'?'3/2':'3/4';
+  if(mode==='slide'){const x=$('#split').value;st.innerHTML=`<img src="${url(B)}" alt="後" style="${im}"><img src="${url(A)}" alt="前" style="${im};clip-path:inset(0 ${100-x}% 0 0)"><div style="position:absolute;top:0;bottom:0;left:${x}%;width:3px;margin-left:-1px;background:var(--ac)"></div>${tag(md(A.date),'left')}${tag(md(B.date),'right')}`}
+  else if(mode==='side'){st.innerHTML=`<div style="position:absolute;inset:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px"><div style="position:relative"><img src="${url(A)}" alt="前" style="${im}">${tag(md(A.date),'left')}</div><div style="position:relative"><img src="${url(B)}" alt="後" style="${im}">${tag(md(B.date),'left')}</div></div>`}
+  else{let i=0;st.innerHTML=`<img id="lapImg" alt="タイムラプス" style="${im}"><span id="lapTag" class="num" style="position:absolute;top:10px;left:10px;background:rgba(15,16,18,.85);border-radius:8px;padding:4px 8px;font-size:13px"></span>`;
+    const step=()=>{const p=list[i%list.length];$('#lapImg').src=url(p);$('#lapTag').textContent=`${md(p.date)}（${i%list.length+1}/${list.length}）`;i++};step();timer=setInterval(step,450)}
+  const days=Math.round((new Date(B.date)-new Date(A.date))/864e5),w=(parseFloat(B.weight)-parseFloat(A.weight));
+  $('#diff').innerHTML=`<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div><div class="mu">間の日数</div><div class="num" style="font-size:22px;font-weight:700">${Math.abs(days)} 日</div></div><div><div class="mu">体重の変化</div><div class="num" style="font-size:22px;font-weight:700">${isFinite(w)?(w>0?'+':'')+w.toFixed(1)+' kg':'記録なし'}</div></div></div>`}
+$('#modeSeg').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;mode=b.dataset.m;renderCmp()};
+$('#selA').onchange=drawCmp;$('#selB').onchange=drawCmp;$('#split').oninput=drawCmp;
+
+load().then(()=>{if(memOnly)warnMem();go('home')});
+}
+</script>
+</body>
+</html>
